@@ -3,7 +3,7 @@
 --cta:linear-gradient(100deg,#1F6BFF 0%,#6A2BFF 45%,#FF1F56 100%);
 --font:"Inter Tight",system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
 html,body{height:auto;min-height:100%;color-scheme:dark}
-body{display:flex;flex-direction:column;min-height:100vh;font-size:15px;background:#08080A}
+body{display:flex;flex-direction:column;min-height:100vh;font-size:15px;background:radial-gradient(900px 520px at -5% -10%,rgba(31,107,255,.20),transparent 70%),radial-gradient(800px 520px at 108% 105%,rgba(255,138,0,.13),transparent 70%),#08080A;background-attachment:fixed}
 #app{flex:1 0 auto}
 select option{background:#14141a}
 h1{font-weight:800;letter-spacing:-.04em;font-size:30px}h2{letter-spacing:-.02em}
@@ -11,8 +11,7 @@ h1{font-weight:800;letter-spacing:-.04em;font-size:30px}h2{letter-spacing:-.02em
 .modal{background:#101016;border-radius:22px}
 .btn{border-radius:999px;font-weight:600}
 .btn:hover{border-color:rgba(255,255,255,.28)}
-.btn.primary{background:var(--cta);color:#fff;box-shadow:none}
-.stat::after,.empty img{display:none}
+.btn.primary{background:var(--cta);color:#fff;box-shadow:0 12px 40px -14px rgba(255,31,86,.75),inset 0 1px 0 rgba(255,255,255,.25)}
 .stat .v{font-size:28px;font-weight:800;letter-spacing:-.03em}
 input,select,textarea{border-radius:12px}
 .main::before{display:none}
