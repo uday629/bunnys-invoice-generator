@@ -1,8 +1,5 @@
-/* Browser replacement for the Electron preload bridge (window.api).
- * Same method names and {ok, data | error} results as src/main/main.js, so the
- * renderer (src/renderer/app.js) runs unchanged.
- * Each user's whole data document is stored as one jsonb row in Supabase;
- * Row Level Security makes sure a user can only read and write their own row. */
+/* Browser version of the desktop bridge (window.api): same method names and
+ * {ok, data | error} results, so the shared invoice screens run unchanged. */
 (function () {
   'use strict';
   const V = window.Validate;
@@ -10,10 +7,28 @@
   const { renderInvoice } = window.RenderInvoice;
   const TABLE = 'user_data';
 
+  // Wording that differs from the offline desktop app.
+  Object.assign(window.I18N.D.en, {
+    privacy_text: 'Your data is saved in your online account so you can open it from any device. Other users cannot see it. See the Privacy page for details.',
+    enc_on: 'Secure connection (HTTPS)',
+    exported: 'In the print window, choose "Save as PDF"',
+  });
+
+  // Starting currency guessed from the browser's region; the user can change it in Settings.
+  const REGION_CURRENCY = Object.fromEntries(('US:USD GB:GBP IN:INR BD:BDT PK:PKR LK:LKR NP:NPR CN:CNY JP:JPY KR:KRW HK:HKD TW:TWD SG:SGD MY:MYR ID:IDR PH:PHP TH:THB VN:VND AU:AUD NZ:NZD CA:CAD MX:MXN BR:BRL AR:ARS CL:CLP CO:COP PE:PEN '
+    + 'DE:EUR FR:EUR ES:EUR IT:EUR NL:EUR BE:EUR AT:EUR PT:EUR IE:EUR FI:EUR GR:EUR CH:CHF SE:SEK NO:NOK DK:DKK PL:PLN CZ:CZK HU:HUF RO:RON BG:BGN UA:UAH RU:RUB TR:TRY IL:ILS AE:AED SA:SAR QA:QAR KW:KWD BH:BHD OM:OMR JO:JOD IQ:IQD EG:EGP MA:MAD DZ:DZD TN:TND NG:NGN KE:KES GH:GHS ZA:ZAR ET:ETB TZ:TZS UG:UGX').split(' ').map((p) => p.split(':')));
+  const localCurrency = () => {
+    for (const tag of navigator.languages || []) {
+      const region = String(tag).split('-').find((part, i) => i > 0 && part.length === 2);
+      if (region && REGION_CURRENCY[region.toUpperCase()]) return REGION_CURRENCY[region.toUpperCase()];
+    }
+    return 'USD';
+  };
+
   const DEFAULTS = () => ({
     v: 1,
     settings: {
-      language: 'en', currency: 'BDT', customCurrencies: [],
+      language: 'en', currency: localCurrency(), customCurrencies: [],
       business: { name: '', email: '', phone: '', address: '', taxId: '', website: '', logo: '' },
       numberPrefix: 'INV-', nextNumber: 1, defaultTaxRate: 0, defaultDueDays: 14,
       defaultNotes: 'Thank you for your business!', defaultTerms: 'Payment is due by the due date shown above.',
@@ -83,6 +98,7 @@
   function printHtml(html) {
     const frame = document.createElement('iframe');
     frame.setAttribute('aria-hidden', 'true');
+    frame.setAttribute('sandbox', 'allow-same-origin allow-modals'); // no scripts inside the invoice
     frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0';
     frame.srcdoc = html;
     frame.onload = () => {
@@ -101,7 +117,7 @@
   };
 
   const api = {
-    info: () => handle(() => ({ version: 'web', platform: 'web', encrypted: false })),
+    info: () => handle(() => ({ version: 'web', platform: 'web', encrypted: true })),
 
     getState: () => handle(() => ({
       settings: doc.settings, clients: doc.clients, invoices: doc.invoices.map(withTotals),

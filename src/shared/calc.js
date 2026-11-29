@@ -5,13 +5,18 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const ZERO_DECIMAL = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'UGX']);
+  const ZERO_DECIMAL = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'UGX', 'BIF', 'DJF', 'GNF', 'KMF', 'PYG', 'RWF', 'VUV', 'XAF', 'XOF', 'XPF']);
+  const THREE_DECIMAL = new Set(['BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND']);
   const CURRENCIES = {
     BDT: '৳', USD: '$', EUR: '€', GBP: '£', INR: '₹', AUD: 'A$', CAD: 'C$', SGD: 'S$', AED: 'د.إ',
     SAR: '﷼', JPY: '¥', CNY: '¥', KRW: '₩', MYR: 'RM', PKR: '₨', LKR: 'Rs', NPR: 'रू', THB: '฿',
     IDR: 'Rp', PHP: '₱', VND: '₫', TRY: '₺', RUB: '₽', BRL: 'R$', MXN: 'MX$', ZAR: 'R', NGN: '₦',
     KES: 'KSh', EGP: 'E£', CHF: 'CHF', SEK: 'kr', NOK: 'kr', DKK: 'kr', NZD: 'NZ$', QAR: '﷼', KWD: 'KD',
   };
+
+  // Other ISO 4217 circulating currencies; the code is used as the symbol so it is never ambiguous.
+  ('AFN ALL AMD ANG AOA ARS AWG AZN BAM BBD BGN BHD BIF BMD BND BOB BSD BTN BWP BYN BZD CDF CLP COP CRC CUP CVE CZK DJF DOP DZD ERN ETB FJD FKP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF ILS IQD IRR ISK JMD JOD KGS KHR KMF KPW KYD KZT LAK LBP LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MZN NAD NIO OMR PAB PEN PGK PLN PYG RON RSD RWF SBD SCR SDG SHP SLE SOS SRD SSP STN SYP SZL TJS TMT TND TOP TTD TWD TZS UAH UGX UYU UZS VES VUV WST XAF XCD XOF XPF YER ZMW ZWG')
+    .split(' ').forEach((c) => { if (!CURRENCIES[c]) CURRENCIES[c] = c; });
 
   const BUILTIN = Object.assign({}, CURRENCIES);
   let customCodes = [];
@@ -25,7 +30,7 @@
       if (Number(c.decimals) === 0) ZERO_DECIMAL.add(c.code);
     });
   }
-  const decimals = (cur) => (ZERO_DECIMAL.has(cur) ? 0 : 2);
+  const decimals = (cur) => (ZERO_DECIMAL.has(cur) ? 0 : THREE_DECIMAL.has(cur) ? 3 : 2);
   const num = (v) => {
     const n = typeof v === 'number' ? v : parseFloat(v);
     return Number.isFinite(n) ? n : 0;

@@ -9,7 +9,7 @@
     issue_date: 'Issue date', due_date: 'Due date', po_number: 'PO / Ref', bill_to: 'Bill to', description: 'Description', qty: 'Qty',
     price: 'Price', tax: 'Tax', amount: 'Amount', subtotal: 'Subtotal', discount: 'Discount', shipping: 'Shipping', total: 'Total',
     paid: 'Paid', balance_due: 'Balance due', amount_due: 'Amount due', notes: 'Notes', terms: 'Terms', payment_details: 'Payment details',
-    tax_id: 'Tax / VAT ID', generated_by: 'Created with Bunnys Invoice Generator · Made by Bunnys Framelab',
+    tax_id: 'Tax / VAT / GST ID', generated_by: 'Created with Bunnys Invoice Generator · Made by Bunnys Framelab',
     status_draft: 'Draft', status_sent: 'Sent', status_partial: 'Partially paid', status_paid: 'Paid', status_overdue: 'Overdue', status_void: 'Void',
     save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', duplicate: 'Duplicate', export_pdf: 'Export PDF', print: 'Print',
     add_item: 'Add item', add_payment: 'Record payment', mark_sent: 'Mark as sent', void: 'Void', back: 'Back', preview: 'Preview',

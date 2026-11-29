@@ -6,6 +6,8 @@ const root = document.getElementById('app');
 const S = { settings: null, clients: [], invoices: [], view: 'dashboard', param: null, info: {}, dirty: false, filter: { q: '', st: 'all' }, cq: '' };
 const t = (k) => I18N.T('en', k);
 const locale = () => 'en-US';
+const curNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'currency' }); } catch (_) { return null; } })();
+const curLabel = (c, sym) => { const name = curNames && Calc.BUILTIN_CODES.includes(c) ? curNames.of(c) : ''; return c + (sym && sym !== c ? ' ' + sym : '') + (name && name !== c ? ' - ' + name : ''); };
 const money = (n, c) => Calc.format(n, c || S.settings.currency, locale());
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -137,7 +139,7 @@ function editor() {
   const clientBox = h('div', {}); const drawClient = () => clientBox.replaceChildren(
     h('div', { class: 'row2' }, field(t('name') + ' *', inp(inv.client.name, { on: (e) => { inv.client.name = e.target.value; mark(); }, max: 120 })), field(t('email'), inp(inv.client.email, { type: 'email', max: 254, on: (e) => { inv.client.email = e.target.value; mark(); } }))),
     h('div', { class: 'row3' }, field(t('phone'), inp(inv.client.phone, { max: 40, on: (e) => { inv.client.phone = e.target.value; mark(); } })), field(t('address'), inp(inv.client.address, { max: 400, on: (e) => { inv.client.address = e.target.value; mark(); } })), field(t('tax_id'), inp(inv.client.taxId, { max: 60, on: (e) => { inv.client.taxId = e.target.value; mark(); } }))));
-  const curSel = h('select', { 'aria-label': t('currency'), onchange: (e) => { inv.currency = e.target.value; mark(); upd(); } }, Object.keys(Calc.CURRENCIES).map((c) => h('option', { value: c, selected: inv.currency === c }, c + ' ' + Calc.CURRENCIES[c])));
+  const curSel = h('select', { 'aria-label': t('currency'), onchange: (e) => { inv.currency = e.target.value; mark(); upd(); } }, Object.keys(Calc.CURRENCIES).map((c) => h('option', { value: c, selected: inv.currency === c }, curLabel(c, Calc.CURRENCIES[c]))));
   const tplSel = h('select', { onchange: (e) => { inv.template = e.target.value; mark(); } }, ['modern', 'classic', 'minimal'].map((x) => h('option', { value: x, selected: inv.template === x }, t('theme_' + x))));
   const discType = h('select', { 'aria-label': t('discount'), onchange: (e) => { inv.discount.type = e.target.value; mark(); upd(); } }, h('option', { value: 'fixed', selected: inv.discount.type === 'fixed' }, t('fixed')), h('option', { value: 'percent', selected: inv.discount.type === 'percent' }, t('percent')));
   async function save(status, after) {
@@ -171,7 +173,7 @@ function detail() {
   const tt = inv.totals; const st = inv.effectiveStatus;
   const persist = async (patch, msg) => { try { await call(api.saveInvoice({ ...inv, ...patch }), msg); await reload(); render(); } catch (e) { if (e.message !== 'handled') throw e; } };
   const addPayment = () => {
-    const amt = inp(String(tt.balance), { type: 'number', step: 'any', min: 0 }); const date = inp(today(), { type: 'date' }); const meth = inp('', { max: 60, ph: 'Cash / bKash / Bank' });
+    const amt = inp(String(tt.balance), { type: 'number', step: 'any', min: 0 }); const date = inp(today(), { type: 'date' }); const meth = inp('', { max: 60, ph: 'Cash / Card / Bank transfer' });
     modal(t('add_payment'), h('div', {}, field(t('amount') + ' (' + inv.currency + ')', amt), field(t('date'), date), field(t('method'), meth)), { actions: (close) => [h('button', { class: 'btn', onclick: close }, t('cancel')),
       h('button', { class: 'btn primary', onclick: async () => { close(); await persist({ status: inv.status === 'draft' ? 'sent' : inv.status, payments: [...inv.payments, { date: date.value, amount: amt.value, method: meth.value }] }, t('saved')); } }, t('save'))] });
   };
@@ -225,9 +227,9 @@ function settings() {
   const sel = (k, opts) => h('select', { onchange: (e) => { s[k] = e.target.value; } }, opts.map(([v, l]) => h('option', { value: v, selected: s[k] === v }, l)));
   const curSel = h('select', { 'aria-label': t('currency'), id: 'defcur', onchange: (e) => { s.currency = e.target.value; } });
   const fillCur = () => { const known = Object.assign({}, ...s.customCurrencies.map((c) => ({ [c.code]: c.symbol })), Object.fromEntries(Calc.BUILTIN_CODES.map((c) => [c, Calc.CURRENCIES[c]])));
-    curSel.replaceChildren(...[...Calc.BUILTIN_CODES, ...s.customCurrencies.map((c) => c.code)].map((c) => h('option', { value: c, selected: s.currency === c }, c + ' ' + known[c]))); };
+    curSel.replaceChildren(...[...Calc.BUILTIN_CODES, ...s.customCurrencies.map((c) => c.code)].map((c) => h('option', { value: c, selected: s.currency === c }, curLabel(c, known[c])))); };
   const cList = h('div', {}); const cc = { code: '', symbol: '', decimals: '2' };
-  const drawCustom = () => { fillCur(); cList.replaceChildren(...s.customCurrencies.map((c, n) => h('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)' }, h('span', {}, h('b', {}, c.code), '  ' + c.symbol + '  ·  ' + c.decimals + ' decimals'), h('button', { class: 'btn sm danger', 'aria-label': t('remove'), onclick: () => { if (s.currency === c.code) s.currency = 'BDT'; s.customCurrencies.splice(n, 1); drawCustom(); } }, '✕')))); };
+  const drawCustom = () => { fillCur(); cList.replaceChildren(...s.customCurrencies.map((c, n) => h('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)' }, h('span', {}, h('b', {}, c.code), '  ' + c.symbol + '  ·  ' + c.decimals + ' decimals'), h('button', { class: 'btn sm danger', 'aria-label': t('remove'), onclick: () => { if (s.currency === c.code) s.currency = 'USD'; s.customCurrencies.splice(n, 1); drawCustom(); } }, '✕')))); };
   const ccCode = inp('', { max: 5, ph: 'e.g. QAR' }); const ccSym = inp('', { max: 6, ph: 'e.g. QR' });
   const ccDec = h('select', { 'aria-label': 'Decimals' }, h('option', { value: '2' }, '2 decimals'), h('option', { value: '0' }, '0 decimals'));
   const addCustom = () => { const code = ccCode.value.trim().toUpperCase(); const symbol = ccSym.value.trim();
