@@ -1,7 +1,11 @@
 'use strict';
 /* Builds the invoice HTML (used for preview + PDF). Everything is HTML-escaped; no scripts. */
-const Calc = require('../shared/calc');
-const { T } = require('../shared/i18n');
+/* Runs in Electron main (CommonJS) and in the browser build (globals from shared scripts). */
+(function (root) {
+'use strict';
+const isCjs = typeof module === 'object' && !!module.exports;
+const Calc = isCjs ? require('../shared/calc') : root.Calc;
+const { T } = isCjs ? require('../shared/i18n') : root.I18N;
 
 const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nl = (s) => esc(s).replace(/\n/g, '<br>');
@@ -71,4 +75,6 @@ function renderInvoice(inv, settings) {
   <div class="blocks">${settings.paymentDetails ? `<div><div class="lbl">${esc(t('payment_details'))}</div><div class="muted">${nl(settings.paymentDetails)}</div></div>` : ''}${inv.notes ? `<div><div class="lbl">${esc(t('notes'))}</div><div class="muted">${nl(inv.notes)}</div></div>` : ''}${inv.terms ? `<div><div class="lbl">${esc(t('terms'))}</div><div class="muted">${nl(inv.terms)}</div></div>` : ''}</div>
   <div class="foot">${esc(t('generated_by'))}</div></div></body></html>`;
 }
-module.exports = { renderInvoice, esc };
+const api = { renderInvoice, esc };
+if (isCjs) module.exports = api; else root.RenderInvoice = api;
+})(typeof self !== 'undefined' ? self : this);

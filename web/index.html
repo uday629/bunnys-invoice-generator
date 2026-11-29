@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bunnys Invoice Generator</title>
+<link rel="stylesheet" href="../src/renderer/styles.css">
+</head>
+<body>
+<div id="app" class="app" aria-live="polite"></div>
+<div id="toasts" class="toasts" role="status"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.umd.js"></script>
+<script src="../src/shared/calc.js"></script>
+<script src="../src/shared/i18n.js"></script>
+<script src="../src/shared/validate.js"></script>
+<script src="../src/main/render-invoice.js"></script>
+<script src="web-api.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
