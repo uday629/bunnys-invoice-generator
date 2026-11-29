@@ -77,8 +77,11 @@ details p{color:var(--mute);margin:12px 0 0}
 .foot{border-top:1px solid var(--line);padding-top:28px;padding-bottom:28px;font-size:14px;color:var(--dim)}
 .foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+.prose{max-width:760px;color:var(--mute)}
+
 /* legal and 404 pages */
 .doc{max-width:760px;padding-top:56px;padding-bottom:80px;color:var(--mute)}
+.doc li{margin-bottom:6px}.doc a.btn{color:#fff}
 .doc h1{font-size:44px;color:var(--ink)}.doc h2{font-size:22px;letter-spacing:-.02em;margin:34px 0 8px;color:var(--ink)}.doc b{color:var(--ink)}
 main.hero:only-of-type{display:block;text-align:center;padding-top:120px}
 main.hero:only-of-type .cta{justify-content:center}

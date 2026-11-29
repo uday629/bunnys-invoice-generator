@@ -10,6 +10,7 @@ const OUT = path.join(ROOT, '_site');
 const FILES = {
   'web/index.html': 'index.html',
   'web/site.css': 'site.css',
+  'web/how-to-make-an-invoice.html': 'how-to-make-an-invoice.html',
   'web/privacy.html': 'privacy.html',
   'web/terms.html': 'terms.html',
   'web/404.html': '404.html',
