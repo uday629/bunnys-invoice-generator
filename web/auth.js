@@ -23,6 +23,7 @@
   const msgBox = () => el('p', { class: 'muted', role: 'alert', style: 'min-height:1.5em' });
 
   function screen(title, children) {
+    root.className = ''; // the 'app' grid is only for the sidebar layout
     root.replaceChildren(el('div', { class: 'main' },
       el('div', { class: 'card', style: 'max-width:420px;margin:48px auto' }, el('h1', { class: 'grad-text' }, title), ...children)));
   }
@@ -126,6 +127,7 @@
     const logout = el('button', { class: 'btn sm', style: 'position:fixed;left:12px;bottom:12px;z-index:50', type: 'button',
       onclick: async () => { await client.auth.signOut(); location.reload(); } }, 'Log out');
     document.body.append(logout);
+    root.className = 'app';
     root.replaceChildren();
     const s = document.createElement('script');
     s.src = '../src/renderer/app.js';
