@@ -70,3 +70,5 @@ a.btn{text-decoration:none;color:inherit}a.btn.primary{color:#fff}
   .totals{width:100%}
 }
 @media(max-width:520px){.row2,.row3,.row4{grid-template-columns:1fr}.main .grid.g4{grid-template-columns:minmax(0,1fr)!important}}
+
+.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}
