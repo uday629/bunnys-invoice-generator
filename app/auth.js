@@ -205,7 +205,7 @@
       el('button', { class: 'btn sm', type: 'button', onclick: logOut }, 'Log out')));
     root.className = 'app';
     root.replaceChildren();
-    document.body.append(el('script', { src: '../lib/app.js' }));
+    document.body.append(el('script', { src: '../lib/app.js?v=a7a51319b1' }));
   }
 
   function enter(sessionUser) {
